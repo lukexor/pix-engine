@@ -66,6 +66,10 @@ pretty_env_logger = "0.5"
 name = "pix-engine"
 harness = false
 
+# Applies to every target, examples and tests included. The crate's other lints are in `src/lib.rs`.
+[lints.clippy]
+allow_attributes_without_reason = "warn"
+
 [features]
 default = []
 debug_ui = []

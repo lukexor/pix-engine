@@ -58,6 +58,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn select_box<S, I>(
         &mut self,
         label: S,
@@ -248,6 +249,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn select_list<S, I>(
         &mut self,
         label: S,

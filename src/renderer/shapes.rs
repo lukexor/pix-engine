@@ -31,14 +31,12 @@ pub(crate) fn color32(color: Color) -> Color32 {
 /// Converts an engine point into an `epaint` position.
 #[inline]
 pub(crate) fn pos2(point: Point<i32>) -> Pos2 {
-    #[allow(clippy::cast_precision_loss)]
     Pos2::new(point.x() as f32, point.y() as f32)
 }
 
 /// Converts an engine rect into an `epaint` rect.
 #[inline]
 pub(crate) fn rect(rect: PixRect<i32>) -> Rect {
-    #[allow(clippy::cast_precision_loss)]
     Rect::from_min_size(
         Pos2::new(rect.x() as f32, rect.y() as f32),
         Vec2::new(rect.width() as f32, rect.height() as f32),
@@ -75,7 +73,6 @@ pub(crate) fn points(points: &[(Point<i32>, Color)]) -> Shape {
     for (p, color) in points {
         let pos = pos2(*p);
         let color = color32(*color);
-        #[allow(clippy::cast_possible_truncation)]
         let base = mesh.vertices.len() as u32;
         // A white texel, so the mesh samples nothing and shows the vertex color.
         let uv = Pos2::ZERO;
@@ -124,7 +121,6 @@ pub(crate) fn bezier(control: &[Point<i32>], detail: i32, color: Color, weight: 
     let points = simplify(
         (0..=steps)
             .map(|step| {
-                #[allow(clippy::cast_precision_loss)]
                 let t = step as f32 / steps as f32;
                 de_casteljau(&control, t)
             })
@@ -258,7 +254,6 @@ pub(crate) fn ellipse(
     stroke_color: Option<Color>,
     weight: u16,
 ) -> Shape {
-    #[allow(clippy::cast_precision_loss)]
     let radius = Vec2::new(e.width() as f32 / 2.0, e.height() as f32 / 2.0);
     let center = pos2(e.center());
     let mut shapes = Vec::with_capacity(2);
@@ -275,7 +270,10 @@ pub(crate) fn ellipse(
 ///
 /// `epaint` has no arc, so the sweep is sampled into points. An open arc is a stroked polyline. A
 /// pie adds the center, which closes the outline and lets it fill.
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "an arc needs its geometry, both colors and a stroke weight"
+)]
 pub(crate) fn arc(
     center: Point<i32>,
     radius: i32,
@@ -287,16 +285,13 @@ pub(crate) fn arc(
     weight: u16,
 ) -> Shape {
     let sweep = (end - start).abs();
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let steps = ((sweep * ARC_STEPS_PER_RADIAN) as usize).clamp(MIN_CURVE_STEPS, MAX_CURVE_STEPS);
     let origin = pos2(center);
-    #[allow(clippy::cast_precision_loss)]
     let radius = radius as f32;
 
     let mut points = simplify(
         (0..=steps)
             .map(|step| {
-                #[allow(clippy::cast_precision_loss)]
                 let t = step as f32 / steps as f32;
                 let angle = start + (end - start) * t;
                 Pos2::new(
@@ -334,7 +329,10 @@ pub(crate) fn arc(
 /// `angle` is in degrees, clockwise about `center`, which is relative to the top-left of `dst`
 /// and defaults to its center. A tint multiplies the sampled color, so `None` draws the image as
 /// it is.
-#[allow(clippy::too_many_arguments)]
+#[allow(
+    clippy::too_many_arguments,
+    reason = "a textured quad needs its source, destination and each transform"
+)]
 pub(crate) fn textured(
     texture: TextureId,
     size: (u32, u32),
@@ -345,7 +343,6 @@ pub(crate) fn textured(
     flipped: Option<Flipped>,
     tint: Option<Color>,
 ) -> Shape {
-    #[allow(clippy::cast_precision_loss)]
     let (width, height) = (size.0.max(1) as f32, size.1.max(1) as f32);
     let uv = rect(src);
     let mut left = uv.min.x / width;
@@ -361,7 +358,6 @@ pub(crate) fn textured(
 
     let quad = rect(dst);
     let pivot = center.map_or_else(|| quad.center(), |c| quad.min + pos2(c).to_vec2());
-    #[allow(clippy::cast_possible_truncation)]
     let rotation = egui::emath::Rot2::from_angle(angle.to_radians() as f32);
     let color = tint.map_or(Color32::WHITE, color32);
 
@@ -416,7 +412,6 @@ impl Placement {
         if angle == 0.0 && !horizontal && !vertical {
             return None;
         }
-        #[allow(clippy::cast_possible_truncation)]
         let rotation = egui::emath::Rot2::from_angle(angle.to_radians() as f32);
         Some(Self {
             middle: bounds.center(),
@@ -470,7 +465,6 @@ fn fan(points: &[Pos2], color: Color32) -> Mesh {
             color,
         });
     }
-    #[allow(clippy::cast_possible_truncation)]
     for index in 1..points.len().saturating_sub(1) as u32 {
         mesh.indices.extend_from_slice(&[0, index, index + 1]);
     }
@@ -560,7 +554,6 @@ fn ear_clip(points: &[Pos2], color: Color32) -> Option<Mesh> {
             if !is_ear(points, &remaining, winding, prev, current, next) {
                 continue;
             }
-            #[allow(clippy::cast_possible_truncation)]
             mesh.indices
                 .extend_from_slice(&[prev as u32, current as u32, next as u32]);
             remaining.remove(slot);
@@ -571,7 +564,6 @@ fn ear_clip(points: &[Pos2], color: Color32) -> Option<Mesh> {
             return None;
         }
     }
-    #[allow(clippy::cast_possible_truncation)]
     mesh.indices.extend_from_slice(&[
         remaining[0] as u32,
         remaining[1] as u32,

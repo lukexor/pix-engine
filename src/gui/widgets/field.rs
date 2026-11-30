@@ -59,6 +59,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn text_field<L>(&mut self, label: L, value: &mut String) -> PixResult<bool>
     where
         L: AsRef<str>,
@@ -89,6 +90,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn advanced_text_field<L, H>(
         &mut self,
         label: L,
@@ -220,6 +222,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn text_area<L>(
         &mut self,
         label: L,
@@ -258,6 +261,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn advanced_text_area<L, H>(
         &mut self,
         label: L,

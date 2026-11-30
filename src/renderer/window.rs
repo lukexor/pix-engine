@@ -14,8 +14,8 @@ use crate::{
     image::{Icon, Image},
     prelude::*,
     renderer::{
-        backend::Renderer, gpu::TARGET_FORMAT, target::RenderTarget, RendererSettings,
-        WindowRenderer,
+        backend::Renderer, gpu::TARGET_FORMAT, overlay::Overlay, target::RenderTarget,
+        RendererSettings, WindowRenderer,
     },
 };
 use anyhow::{anyhow, Context};
@@ -43,6 +43,8 @@ pub(crate) struct WindowState {
     surface: Option<wgpu::Surface<'static>>,
     /// Format the surface is configured in, which need not match [`TARGET_FORMAT`].
     format: wgpu::TextureFormat,
+    /// `egui` layer, created with the window, or by a [`PixState::ui`] call that comes first.
+    pub(super) overlay: Option<Overlay>,
 }
 
 impl WindowState {
@@ -61,6 +63,11 @@ impl WindowState {
         self.window
             .as_deref()
             .ok_or_else(|| anyhow!("window {} has not been created yet", self.id))
+    }
+
+    /// Reports whether this window's `egui` layer controls the cursor icon.
+    fn ui_owns_pointer(&self) -> bool {
+        self.overlay.as_ref().is_some_and(Overlay::owns_pointer)
     }
 }
 
@@ -90,9 +97,26 @@ impl Renderer {
                 window: None,
                 surface: None,
                 format: TARGET_FORMAT,
+                overlay: None,
             },
         );
         self.window_order.push(id);
+    }
+
+    /// Returns the target window's `egui` context, opening this frame's pass if needed.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the target window is closed.
+    pub(crate) fn begin_ui(&mut self) -> Result<egui::Context> {
+        let id = self.window_target;
+        let state = self
+            .windows
+            .get_mut(&id)
+            .ok_or_else(|| anyhow!(Error::InvalidWindow(id)))?;
+        let size = state.canvas.size();
+        let overlay = state.overlay.get_or_insert_with(Overlay::new);
+        Ok(overlay.begin(state.window.as_deref(), size))
     }
 
     /// Creates the operating-system window behind every canvas that is still waiting for one.
@@ -121,9 +145,14 @@ impl Renderer {
                 .context("failed to create a surface")?;
             self.open_clipboard(&window);
 
+            let max_texture_side = self.gpu.device.limits().max_texture_dimension_2d as usize;
             let Some(state) = self.windows.get_mut(&id) else {
                 continue;
             };
+            state
+                .overlay
+                .get_or_insert_with(Overlay::new)
+                .attach(&window, max_texture_side);
             state.window = Some(window);
             state.surface = Some(surface);
             self.configure_surface(id)?;
@@ -235,6 +264,19 @@ impl Renderer {
                 warn!("failed to resize window {id}: {err}");
             }
         }
+        let mut clipboard = self.clipboard.borrow_mut();
+        let claimed = self.windows.get_mut(&id).is_some_and(|state| {
+            match (&mut state.overlay, state.window.as_deref()) {
+                (Some(overlay), Some(window)) => {
+                    overlay.on_window_event(window, event, clipboard.as_mut())
+                }
+                _ => false,
+            }
+        });
+        drop(clipboard);
+        if claimed {
+            return;
+        }
         let state = self.windows.get(&id);
         let scale = state
             .and_then(|state| state.window.as_ref())
@@ -249,7 +291,8 @@ impl Renderer {
     /// Applies the cursor the application asked for to every open window.
     ///
     /// An image cursor is built here rather than where it was requested, because only the event
-    /// loop can create one. It is built once per path and reused.
+    /// loop can create one. It is built once per path and reused. A window whose `egui` layer has
+    /// the pointer keeps the icon `egui` chose.
     pub(crate) fn apply_cursor(&mut self, event_loop: &ActiveEventLoop) {
         let cursor = self.cursor.clone();
         if self.shown_cursor.as_ref() == Some(&cursor) {
@@ -258,7 +301,11 @@ impl Renderer {
         self.shown_cursor = Some(cursor.clone());
         let icon = match &cursor {
             None => {
-                for state in self.windows.values() {
+                for state in self
+                    .windows
+                    .values()
+                    .filter(|state| !state.ui_owns_pointer())
+                {
                     if let Some(window) = &state.window {
                         window.set_cursor_visible(false);
                     }
@@ -274,7 +321,11 @@ impl Renderer {
                 }
             }
         };
-        for state in self.windows.values() {
+        for state in self
+            .windows
+            .values()
+            .filter(|state| !state.ui_owns_pointer())
+        {
             if let Some(window) = &state.window {
                 window.set_cursor_visible(true);
                 window.set_cursor(icon.clone());
@@ -308,7 +359,6 @@ impl Renderer {
                 .flat_map(|pixel| [pixel[0], pixel[1], pixel[2], u8::MAX])
                 .collect(),
         };
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let source = winit::window::CustomCursor::from_rgba(
             pixels,
             image.width() as u16,
@@ -481,11 +531,32 @@ impl Renderer {
                 &runs,
             );
             let canvas = state.canvas.view();
-            if let Some((_, _, view, format)) = frames.iter().find(|(frame, ..)| *frame == id) {
+            let (ui, restore_cursor) = match &mut state.overlay {
+                Some(overlay) => overlay.finish(
+                    state.window.as_deref(),
+                    self.clipboard.borrow_mut().as_mut(),
+                ),
+                None => (None, false),
+            };
+            if restore_cursor {
+                self.shown_cursor = None;
+            }
+            let mut ui_buffers = Vec::new();
+            if let Some((_, texture, view, format)) = frames.iter().find(|(frame, ..)| *frame == id)
+            {
                 self.blit
                     .draw(&self.gpu.device, &mut encoder, canvas, view, *format);
+                if let (Some(ui), Some(overlay)) = (&ui, &mut state.overlay) {
+                    let size = [texture.texture.width(), texture.texture.height()];
+                    ui_buffers = overlay.paint(&self.gpu, &mut encoder, view, *format, size, ui);
+                }
             }
-            self.gpu.queue.submit([encoder.finish()]);
+            self.gpu
+                .queue
+                .submit(ui_buffers.into_iter().chain([encoder.finish()]));
+            if let Some(overlay) = &mut state.overlay {
+                overlay.free_textures();
+            }
         }
         // Frames are driven from the event loop's idle callback rather than by asking for a
         // redraw, which would leave an event pending and defeat the target frame rate.
@@ -629,7 +700,6 @@ impl WindowRenderer for Renderer {
         let target = self.target()?;
         Ok(target.clip().unwrap_or_else(|| {
             let [width, height] = target.size();
-            #[allow(clippy::cast_possible_wrap)]
             Rect::new(0, 0, width as i32, height as i32)
         }))
     }

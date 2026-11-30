@@ -126,7 +126,9 @@ pub(crate) struct Renderer {
     /// Textures backing images drawn this frame, keyed by the image they came from.
     pub(super) images: LruCache<*const Image, ImageTexture>,
     /// System clipboard, opened once a window exists to name a display.
-    clipboard: RefCell<Option<Clipboard>>,
+    ///
+    /// The `egui` layers copy and paste through it as well.
+    pub(super) clipboard: RefCell<Option<Clipboard>>,
 }
 
 impl Renderer {
@@ -257,7 +259,10 @@ impl Renderer {
             }
         }
 
-        #[allow(clippy::expect_used)]
+        #[allow(
+            clippy::expect_used,
+            reason = "the block above caches the image when it is missing"
+        )]
         let (id, texture) = {
             let cached = self.images.get_mut(&key).expect("image was just cached");
             cached.hash = hash;
@@ -317,10 +322,13 @@ impl Renderer {
 
     /// Releases what the event loop owns, before the loop tears itself down.
     ///
-    /// The clipboard holds Wayland objects belonging to a window's display connection, so it has
-    /// to go while that connection is still open.
+    /// The clipboards, the engine's and each `egui` layer's, contain Wayland objects belonging to
+    /// a window's display connection, so they have to go while that connection is still open.
     pub(crate) fn shut_down(&mut self) {
         self.clipboard.borrow_mut().take();
+        for state in self.windows.values_mut() {
+            state.overlay = None;
+        }
     }
 
     /// Opens the system clipboard, naming the display the given window is on.
@@ -468,7 +476,6 @@ impl Rendering for Renderer {
         // matching how the drawing API asks for stroked text: one pass per color.
         let galley = self.text.layout(text, wrap_width, fill);
         let shape = self.text.shape(position, &galley, fill, outline, fill);
-        #[allow(clippy::cast_precision_loss)]
         let bounds = egui::Rect::from_min_size(
             shapes::pos2(position),
             egui::Vec2::new(size.0 as f32, size.1 as f32),
@@ -584,7 +591,6 @@ impl Rendering for Renderer {
         fill: Option<Color>,
         stroke: Option<Color>,
     ) -> Result<()> {
-        #[allow(clippy::cast_precision_loss)]
         let (start, end) = ((start as f32).to_radians(), (end as f32).to_radians());
         let shape = shapes::arc(
             p,
@@ -610,10 +616,8 @@ impl Rendering for Renderer {
         tint: Option<Color>,
     ) -> Result<()> {
         let texture = self.upload_image(img);
-        #[allow(clippy::cast_possible_wrap)]
         let bounds = Rect::new(0, 0, img.width() as i32, img.height() as i32);
         let target_size = self.target()?.size();
-        #[allow(clippy::cast_possible_wrap)]
         let full = Rect::new(0, 0, target_size[0] as i32, target_size[1] as i32);
         let shape = shapes::textured(
             texture,
@@ -647,10 +651,7 @@ impl Rendering for Renderer {
                 if a == 0 {
                     0
                 } else {
-                    #[allow(clippy::cast_possible_truncation)]
-                    {
-                        (u32::from(channel) * 255 / u32::from(a)).min(255) as u8
-                    }
+                    (u32::from(channel) * 255 / u32::from(a)).min(255) as u8
                 }
             };
             pixel[0] = unscale(r);
@@ -785,12 +786,7 @@ fn rgba(img: &Image) -> Vec<u8> {
 /// converted on the way in.
 pub(super) fn premultiply(pixel: &[u8]) -> [u8; 4] {
     let alpha = u32::from(pixel[3]);
-    let scale = |channel: u8| {
-        #[allow(clippy::cast_possible_truncation)]
-        {
-            (u32::from(channel) * alpha / 255) as u8
-        }
-    };
+    let scale = |channel: u8| (u32::from(channel) * alpha / 255) as u8;
     [scale(pixel[0]), scale(pixel[1]), scale(pixel[2]), pixel[3]]
 }
 

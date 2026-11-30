@@ -64,7 +64,10 @@ use std::{num::NonZeroUsize, time::Duration};
 /// Please see the [module-level documentation] for more examples.
 ///
 /// [module-level documentation]: crate::engine
-#[allow(unused_variables)]
+#[allow(
+    unused_variables,
+    reason = "default methods ignore their arguments, which keep their names for implementors"
+)]
 pub trait PixEngine {
     /// Called once upon engine start when [`Engine::run`] is called.
     ///

@@ -116,7 +116,7 @@ impl<T: Copy> Tri<T> {
 
 impl<T> Tri<T, 3> {
     /// Constructs a `Triangle` from individual x/y/z coordinates.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments, reason = "one argument per coordinate")]
     #[inline]
     pub const fn from_xyz(x1: T, y1: T, z1: T, x2: T, y2: T, z2: T, x3: T, y3: T, z3: T) -> Self {
         Self([point!(x1, y1, z1), point!(x2, y2, z2), point!(x3, y3, z3)])

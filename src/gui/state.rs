@@ -137,7 +137,7 @@ pub(crate) struct UiState {
 }
 
 impl Default for UiState {
-    #[allow(clippy::expect_used)]
+    #[allow(clippy::expect_used, reason = "the cache size is a nonzero constant")]
     fn default() -> Self {
         Self {
             cursor: point![],
@@ -211,7 +211,6 @@ impl UiState {
     #[inline]
     #[must_use]
     // FIXME: In the future labels will require internal state.
-    #[allow(clippy::unused_self)]
     pub(crate) fn get_label<'a>(&self, label: &'a str) -> &'a str {
         label.split("##").next().unwrap_or("")
     }
@@ -696,6 +695,7 @@ impl PixState {
     /// Push a new seed to the UI ID stack. Helps in generating unique widget identifiers that have
     /// the same text label. Pushing a unique ID to the stack will seed the hash of the label.
     #[inline]
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn push_id<I>(&mut self, id: I)
     where
         I: TryInto<u64>,
@@ -705,6 +705,7 @@ impl PixState {
 
     /// Pop a seed from the UI ID stack.
     #[inline]
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn pop_id(&mut self) {
         self.ui.id_stack.pop();
     }

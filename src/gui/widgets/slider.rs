@@ -64,6 +64,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn drag<T, L>(&mut self, label: L, value: &mut T, speed: T) -> PixResult<bool>
     where
         T: Num + num_traits::NumCast + Bounded + fmt::Display + FromStr,
@@ -97,6 +98,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn advanced_drag<'a, T, L>(
         &mut self,
         label: L,
@@ -245,6 +247,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn slider<T, L>(&mut self, label: L, value: &mut T, min: T, max: T) -> PixResult<bool>
     where
         T: Num + num_traits::NumCast + fmt::Display + FromStr,
@@ -281,6 +284,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn advanced_slider<'a, T, L>(
         &mut self,
         label: L,

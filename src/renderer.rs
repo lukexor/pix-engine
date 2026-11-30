@@ -8,6 +8,7 @@ pub(crate) use crate::window::WindowRenderer;
 pub(crate) mod backend;
 pub(crate) mod event;
 pub(crate) mod gpu;
+pub(crate) mod overlay;
 pub(crate) mod painter;
 pub(crate) mod shapes;
 pub(crate) mod target;
@@ -78,7 +79,7 @@ impl RendererSettings {
 }
 
 impl Default for RendererSettings {
-    #[allow(clippy::expect_used)]
+    #[allow(clippy::expect_used, reason = "the cache sizes are nonzero constants")]
     fn default() -> Self {
         Self {
             title: String::new(),
@@ -149,7 +150,10 @@ pub(crate) trait Rendering: Sized {
     fn open_url(&self, url: &str) -> Result<()>;
 
     /// Draw text to the current canvas. `angle` must be in degrees.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "text takes its position, wrap, transform and style separately"
+    )]
     fn text(
         &mut self,
         position: Point<i32>,
@@ -225,7 +229,10 @@ pub(crate) trait Rendering: Sized {
     ) -> Result<()>;
 
     /// Draw an arc to the current canvas.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "an arc needs its geometry, mode and both colors"
+    )]
     fn arc(
         &mut self,
         p: Point<i32>,
@@ -239,7 +246,10 @@ pub(crate) trait Rendering: Sized {
 
     /// Draw an image to the current canvas, optionally rotated about a `center`, flipped or
     /// tinted. `angle` must be in degrees.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "mirrors PixState::image_transformed, which takes each transform separately"
+    )]
     fn image(
         &mut self,
         img: &Image,

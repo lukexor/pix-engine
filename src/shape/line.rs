@@ -230,7 +230,6 @@ impl<T: Float> Intersects<Line<T>> for Line<T> {
 
     /// Returns the closest intersection point with a given line and distance along the line or
     /// `None` if there is no intersection.
-    #[allow(clippy::many_single_char_names)]
     fn intersects(&self, line: Line<T>) -> Option<Self::Result> {
         let [x1, y1, x2, y2] = self.coords();
         let [x3, y3, x4, y4] = line.coords();

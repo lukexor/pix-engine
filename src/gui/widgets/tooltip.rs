@@ -59,6 +59,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn help_marker<S>(&mut self, text: S) -> PixResult<()>
     where
         S: AsRef<str>,
@@ -167,6 +168,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn tooltip<S>(&mut self, text: S) -> PixResult<()>
     where
         S: AsRef<str>,
@@ -239,6 +241,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn advanced_tooltip<S, R, F>(&mut self, label: S, rect: R, f: F) -> PixResult<()>
     where
         S: AsRef<str>,

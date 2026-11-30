@@ -21,6 +21,7 @@ impl PixState {
     /// # Errors
     ///
     /// If the renderer fails to draw to the current render target, then an error is returned.
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn scroll_area<S, F>(&mut self, label: S, width: u32, height: u32, f: F) -> Result<()>
     where
         S: AsRef<str>,

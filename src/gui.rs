@@ -1,11 +1,29 @@
 //! Graphical User Interface methods.
 //!
-//! Uses [immediate mode](https://en.wikipedia.org/wiki/Immediate_mode_GUI). See the `gui` example
-//! in the `examples/` folder for a full demo.
+//! [`PixState::ui`] builds a UI with [`egui`], drawn over the current window. See the `gui`
+//! example in the `examples/` folder for a full demo.
 //!
-//! # Note
+//! ```no_run
+//! # use pix_engine::prelude::*;
+//! # struct App { volume: f32 }
+//! # impl PixEngine for App {
+//! fn on_update(&mut self, s: &mut PixState) -> PixResult<()> {
+//!     s.ui(|ctx| {
+//!         egui::Window::new("Settings").show(ctx, |ui| {
+//!             ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).text("Volume"));
+//!         });
+//!     })?;
+//!     Ok(())
+//! }
+//! # }
+//! ```
 //!
-//! Many widgets rely on unique labels or IDs that are consistent across frames for internal state
+//! # Deprecated widgets
+//!
+//! The widget methods such as [`PixState::button`] are deprecated in favor of [`PixState::ui`],
+//! and will be removed in a future version.
+//!
+//! Many of them rely on unique labels or IDs that are consistent across frames for internal state
 //! management. This ID is generally built using the hash of the label combined with any parents
 //! they may be under, for example items rendered under a tab are combined with the tabs label
 //! hash.
@@ -70,30 +88,6 @@
 //! # Ok(())
 //! # }
 //! ```
-//!
-//! # Example
-//!
-//! ```
-//! # use pix_engine::prelude::*;
-//! # struct App { checkbox: bool, text_field: String };
-//! # impl PixEngine for App {
-//! fn on_update(&mut self, s: &mut PixState) -> PixResult<()> {
-//!     s.text("Some text")?;
-//!     s.separator()?; // Adds a horizontal line separator
-//!     s.spacing(); // Adds a line of spacing
-//!
-//!     if s.button("Button")? {
-//!         // Button was clicked!
-//!     }
-//!
-//!     s.checkbox("Checkbox", &mut self.checkbox)?;
-//!
-//!     s.next_width(200);
-//!     s.text_field("Text Field", &mut self.text_field)?;
-//!     Ok(())
-//! }
-//! # }
-//! ```
 
 use self::state::ElementId;
 use crate::{
@@ -102,13 +96,25 @@ use crate::{
     renderer::Rendering,
 };
 
+#[allow(
+    deprecated,
+    reason = "the deprecated widgets are built from each other"
+)]
 pub mod layout;
 pub mod system;
 pub mod theme;
+#[allow(
+    deprecated,
+    reason = "the deprecated widgets are built from each other"
+)]
 pub mod widgets;
 
 pub(crate) mod keys;
 pub(crate) mod mouse;
+#[allow(
+    deprecated,
+    reason = "the deprecated widgets are built from each other"
+)]
 pub(crate) mod scroll;
 pub(crate) mod state;
 
@@ -133,6 +139,51 @@ pub enum Direction {
 }
 
 impl PixState {
+    /// Builds UI with [`egui`] on the current window target.
+    ///
+    /// The first call in a frame starts an `egui` pass, and later calls that frame add to it. The
+    /// UI is drawn over the window's canvas when the frame is presented, so it is never part of
+    /// the canvas and is not returned by reading the canvas back. A frame that makes no call shows
+    /// no UI.
+    ///
+    /// Input `egui` claims, such as a click on one of its windows or a key typed into a focused
+    /// text field, does not reach [`PixEngine`] event callbacks. Mouse and key releases always
+    /// do.
+    ///
+    /// Each window has its own `egui` context. Call [`PixState::set_window_target`] first to build
+    /// UI on another window.
+    ///
+    /// # Errors
+    ///
+    /// If the current window target has been closed or is invalid, then an error is returned.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// # use pix_engine::prelude::*;
+    /// # struct App { clicks: u32 }
+    /// # impl PixEngine for App {
+    /// fn on_update(&mut self, s: &mut PixState) -> PixResult<()> {
+    ///     s.ui(|ctx| {
+    ///         egui::Window::new("Counter").show(ctx, |ui| {
+    ///             if ui.button("Click me").clicked() {
+    ///                 self.clicks += 1;
+    ///             }
+    ///             ui.label(format!("Clicked {} times", self.clicks));
+    ///         });
+    ///     })?;
+    ///     Ok(())
+    /// }
+    /// # }
+    /// ```
+    pub fn ui<R, F>(&mut self, f: F) -> PixResult<R>
+    where
+        F: FnOnce(&egui::Context) -> R,
+    {
+        let ctx = self.renderer.begin_ui()?;
+        Ok(f(&ctx))
+    }
+
     /// Return usable UI width given the current UI cursor position and padding clamped to i32.
     ///
     /// # Errors

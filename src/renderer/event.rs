@@ -137,7 +137,6 @@ impl Input {
             }
             WinitEvent::CursorMoved { position, .. } => {
                 let position: LogicalPosition<f64> = position.to_logical(scale);
-                #[allow(clippy::cast_possible_truncation)]
                 let pos = Point::new([
                     (position.x / f64::from(draw_scale[0])).floor() as i32,
                     (position.y / f64::from(draw_scale[1])).floor() as i32,
@@ -167,7 +166,6 @@ impl Input {
                         (delta.x / PIXELS_PER_LINE, delta.y / PIXELS_PER_LINE)
                     }
                 };
-                #[allow(clippy::cast_possible_truncation)]
                 out.push(Event::MouseWheel {
                     x: x.round() as i32,
                     y: y.round() as i32,
