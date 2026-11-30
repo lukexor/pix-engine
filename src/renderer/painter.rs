@@ -235,7 +235,6 @@ impl Painter {
     ) {
         let egui::epaint::ImageData::Color(image) = &delta.image;
         let [width, height] = image.size;
-        #[allow(clippy::cast_possible_truncation)]
         let size = wgpu::Extent3d {
             width: width as u32,
             height: height as u32,
@@ -257,7 +256,6 @@ impl Painter {
                     warn!("canvas texture patch for {id:?} arrived without a base texture");
                     return;
                 };
-                #[allow(clippy::cast_possible_truncation)]
                 let origin = wgpu::Origin3d {
                     x: x as u32,
                     y: y as u32,
@@ -342,7 +340,10 @@ impl Painter {
     ///
     /// `load` decides whether what the target already contains survives, which keeps a canvas
     /// persistent between frames.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "a render pass needs the device, queue, encoder and view alongside what it draws"
+    )]
     pub(crate) fn paint(
         &mut self,
         device: &wgpu::Device,
@@ -357,7 +358,6 @@ impl Painter {
             &self.uniform_buffer,
             0,
             bytemuck::bytes_of(&Uniforms {
-                #[allow(clippy::cast_precision_loss)]
                 screen_size: [size[0] as f32, size[1] as f32],
                 padding: [0, 0],
             }),
@@ -426,15 +426,12 @@ impl Painter {
                 if mesh.indices.is_empty() {
                     continue;
                 }
-                #[allow(clippy::cast_possible_truncation)]
                 let base_vertex = vertices.len() as i32;
                 let start = indices.len() as u32;
                 vertices.extend_from_slice(&mesh.vertices);
                 indices.extend_from_slice(&mesh.indices);
-                #[allow(clippy::cast_possible_truncation)]
                 let end = indices.len() as u32;
                 let clip = primitive.clip_rect;
-                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
                 let clip = (
                     clip.min.x.max(0.0) as u32,
                     clip.min.y.max(0.0) as u32,

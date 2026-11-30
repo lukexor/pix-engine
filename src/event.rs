@@ -351,7 +351,7 @@ bitflags! {
 }
 
 /// Keyboard key.
-#[allow(missing_docs)]
+#[allow(missing_docs, reason = "each variant is named for the key it stands for")]
 #[non_exhaustive]
 #[rustfmt::skip]
 #[derive(Default, Debug, Copy, Clone, PartialEq, Eq, Hash)]
@@ -369,7 +369,7 @@ pub enum Key {
 }
 
 /// Keyboard scancode (sorted by SDL_SCANCODE value)
-#[allow(missing_docs)]
+#[allow(missing_docs, reason = "each variant is named for the key position it stands for")]
 #[non_exhaustive]
 #[rustfmt::skip]
 #[derive(Default, Debug, Copy, Clone, PartialEq, Eq, Hash)]

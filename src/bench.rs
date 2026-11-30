@@ -137,7 +137,6 @@ fn millis(duration: Duration) -> f64 {
 
 /// Returns the value at `fraction` through an ascending slice.
 fn percentile(sorted: &[Duration], fraction: f64) -> Duration {
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let index = (sorted.len() as f64 * fraction) as usize;
     sorted[index.min(sorted.len() - 1)]
 }

@@ -166,7 +166,6 @@ fn normalize(axis: GilrsAxis, value: f32) -> f32 {
 
 /// Builds an axis event, scaling the normalized position gilrs reports.
 fn axis_event(controller_id: ControllerId, axis: Axis, value: f32) -> Event {
-    #[allow(clippy::cast_possible_truncation)]
     let value = (value.clamp(-1.0, 1.0) * AXIS_SCALE) as i16;
     Event::ControllerAxisMotion {
         controller_id: controller_id.0,

@@ -14,7 +14,6 @@ impl Colors {
         Self { h: 0.0, auto: true }
     }
 
-    #[allow(clippy::many_single_char_names)]
     fn draw_gradient(&mut self, state: &mut PixState) -> PixResult<()> {
         let w = WIDTH as f64;
         let h = HEIGHT as f64;

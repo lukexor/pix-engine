@@ -266,6 +266,7 @@ impl PixState {
     /// # Errors
     ///
     /// If the renderer fails to draw to the current render target, then an error is returned.
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn menu<S>(&mut self, text: S) -> PixResult<bool>
     where
         S: AsRef<str>,
@@ -331,6 +332,7 @@ impl PixState {
     /// # Errors
     ///
     /// If the renderer fails to draw to the current render target, then an error is returned.
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn collapsing_tree<S, F>(&mut self, text: S, f: F) -> PixResult<bool>
     where
         S: AsRef<str>,
@@ -424,6 +426,7 @@ impl PixState {
     /// # Errors
     ///
     /// If the renderer fails to draw to the current render target, then an error is returned.
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn collapsing_header<S, F>(&mut self, text: S, f: F) -> PixResult<bool>
     where
         S: AsRef<str>,

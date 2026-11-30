@@ -102,7 +102,7 @@ impl<T, const N: usize> Quad<T, N> {
 
 impl<T> Quad<T> {
     /// Constructs a `Quad` from individual x/y coordinates.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments, reason = "one argument per coordinate")]
     #[inline]
     pub const fn from_xy(x1: T, y1: T, x2: T, y2: T, x3: T, y3: T, x4: T, y4: T) -> Self {
         Self([
@@ -137,7 +137,7 @@ impl<T: Copy> Quad<T> {
 
 impl<T> Quad<T, 3> {
     /// Constructs a `Quad` from individual x/y/z coordinates.
-    #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments, reason = "one argument per coordinate")]
     #[inline]
     pub const fn from_xyz(
         x1: T,

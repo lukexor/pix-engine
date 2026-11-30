@@ -87,7 +87,6 @@ impl RayScene {
         &mut self.edges[i]
     }
 
-    #[allow(clippy::many_single_char_names)]
     fn convert_edges_to_poly_map(&mut self) -> PixResult<()> {
         let rect = Rect::new(0, 0, self.xcells as i32, self.ycells as i32);
         let pitch = self.xcells as i32;
@@ -195,7 +194,6 @@ impl RayScene {
         Ok(())
     }
 
-    #[allow(clippy::many_single_char_names)]
     fn calc_visibility_polygons(&mut self, o: Point<i32>) {
         self.polygons.clear();
         for &p in self.points.iter() {

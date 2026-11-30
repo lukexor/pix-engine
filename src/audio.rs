@@ -658,7 +658,6 @@ impl PixState {
     ///     }
     /// }
     /// ```
-    #[allow(single_use_lifetimes)]
     #[inline]
     pub fn open_playback<'a, CB, F, D>(
         &self,
@@ -758,7 +757,6 @@ impl PixState {
     ///     }
     /// }
     /// ```
-    #[allow(single_use_lifetimes)]
     #[inline]
     pub fn open_capture<'a, CB, F, D>(
         &self,

@@ -140,7 +140,6 @@ impl TextRenderer {
 
     /// Sets the point size subsequent text is laid out at.
     pub(crate) fn set_size(&mut self, size: u32) {
-        #[allow(clippy::cast_precision_loss)]
         let size = size.max(1) as f32;
         self.size = size;
     }
@@ -193,10 +192,7 @@ impl TextRenderer {
                 ..TextFormat::default()
             },
         );
-        #[allow(clippy::cast_precision_loss)]
-        {
-            job.wrap.max_width = wrap_width.map_or(f32::INFINITY, |width| width as f32);
-        }
+        job.wrap.max_width = wrap_width.map_or(f32::INFINITY, |width| width as f32);
         self.fonts
             .borrow_mut()
             .with_pixels_per_point(PIXELS_PER_POINT)
@@ -214,14 +210,12 @@ impl TextRenderer {
                 .borrow_mut()
                 .with_pixels_per_point(PIXELS_PER_POINT)
                 .row_height(&self.font_id());
-            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
             return (0, height.ceil() as u32);
         }
         let galley = self.layout(text, wrap_width, Color::WHITE);
         let size = galley.rect.size();
         // Layout knows nothing of the second copy a bold draws, so the width it reports is short
         // by the offset between them.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         (
             (size.x + self.bold_offset()).ceil() as u32,
             size.y.ceil() as u32,
@@ -421,8 +415,10 @@ mod tests {
     use super::*;
 
     /// Builds a renderer with `font` registered and baked into the atlas.
-    // Setup that cannot run leaves nothing to assert, so it fails the test where it breaks.
-    #[allow(clippy::expect_used)]
+    #[allow(
+        clippy::expect_used,
+        reason = "setup that cannot run leaves nothing to assert, so the test fails where it breaks"
+    )]
     fn renderer(font: &Font) -> TextRenderer {
         let mut text = TextRenderer::new(2048).expect("default font loads");
         text.set_family(font).expect("font registers");

@@ -404,7 +404,10 @@ pub(crate) trait TextureRenderer {
     ///     - The target texture is the same as the texture being rendered.
     ///     - The renderer fails to draw to the texture.
     ///
-    #[allow(clippy::too_many_arguments)]
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "mirrors PixState::texture_transformed, which takes each transform separately"
+    )]
     fn texture(
         &mut self,
         texture_id: TextureId,
@@ -431,10 +434,10 @@ pub(crate) trait TextureRenderer {
     fn clear_texture_target(&mut self);
 
     /// Returns whether a texture is set as the target for drawing operations.
-    #[allow(unused)]
+    #[allow(unused, reason = "implemented by the backend but nothing calls it yet")]
     fn has_texture_target(&self) -> bool;
 
     /// Clear internal texture cache.
-    #[allow(unused)]
+    #[allow(unused, reason = "implemented by the backend but nothing calls it yet")]
     fn clear_texture_cache(&mut self);
 }

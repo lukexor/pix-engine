@@ -279,7 +279,6 @@ impl RenderTarget {
         }
         let clip_rect = self.clip.map_or_else(
             || {
-                #[allow(clippy::cast_precision_loss)]
                 Rect::from_min_size(
                     egui::Pos2::ZERO,
                     egui::Vec2::new(self.size[0] as f32, self.size[1] as f32),
@@ -404,7 +403,6 @@ fn linear(channel: u8) -> f64 {
 
 /// Applies a per-axis scale and a translation to a shape.
 fn transform(shape: &mut Shape, scale: [f32; 2], offset: Point<i32>) {
-    #[allow(clippy::cast_precision_loss)]
     // The offset is in drawing coordinates, like the clip it moves the origin to.
     let offset = egui::Vec2::new(offset.x() as f32 * scale[0], offset.y() as f32 * scale[1]);
     // A uniform scale goes through `TSTransform`. A different factor per axis does not fit

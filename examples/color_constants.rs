@@ -178,11 +178,25 @@ impl PixEngine for ColorConsts {
             s.fill(color.0);
             s.square(self.cells[i])?;
         }
-        for (i, &color) in COLORS.iter().enumerate() {
-            let pos = s.mouse_pos();
-            if self.cells[i].contains(pos) {
-                s.tooltip(color.1)?;
-            }
+        let pos = s.mouse_pos();
+        let hovered = COLORS
+            .iter()
+            .zip(&self.cells)
+            .find(|(_, cell)| cell.contains(pos));
+        if let Some(((_, name), _)) = hovered {
+            s.ui(|ctx| {
+                let pos = ctx.pointer_hover_pos().unwrap_or_default() + egui::vec2(12.0, 12.0);
+                egui::Area::new(egui::Id::new("color name"))
+                    .order(egui::Order::Tooltip)
+                    .fixed_pos(pos)
+                    .interactable(false)
+                    .show(ctx, |ui| {
+                        // Near the right edge the space left is narrow, and a wrapping label
+                        // would break the name into one letter per line.
+                        egui::Frame::popup(ui.style())
+                            .show(ui, |ui| ui.add(egui::Label::new(*name).extend()));
+                    });
+            })?;
         }
         Ok(())
     }

@@ -54,6 +54,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn button<L>(&mut self, label: L) -> PixResult<bool>
     where
         L: AsRef<str>,
@@ -134,6 +135,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn link<S>(&mut self, text: S) -> PixResult<bool>
     where
         S: AsRef<str>,
@@ -203,6 +205,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn checkbox<S>(&mut self, label: S, checked: &mut bool) -> PixResult<bool>
     where
         S: AsRef<str>,
@@ -294,6 +297,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn radio<S>(&mut self, label: S, selected: &mut usize, index: usize) -> PixResult<bool>
     where
         S: AsRef<str>,

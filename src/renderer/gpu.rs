@@ -153,7 +153,10 @@ impl Blit {
             let pipeline = self.build_pipeline(device, format);
             self.pipelines.insert(format, pipeline);
         }
-        #[allow(clippy::expect_used)]
+        #[allow(
+            clippy::expect_used,
+            reason = "a missing pipeline is built and inserted above"
+        )]
         let pipeline = self
             .pipelines
             .get(&format)

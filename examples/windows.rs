@@ -17,7 +17,18 @@ impl PixEngine for WindowDemo {
         s.fill(Color::WHITE);
         s.text("Window 1")?;
 
-        if s.button("Open Window")? {
+        let (open, close) = s.ui(|ctx| {
+            egui::Area::new(egui::Id::new("controls"))
+                .fixed_pos([8.0, 32.0])
+                .show(ctx, |ui| {
+                    let open = ui.button("Open Window").clicked();
+                    let close = ui.button("Close Windows").clicked();
+                    (open, close)
+                })
+                .inner
+        })?;
+
+        if open {
             let (w, h) = s.display_dimensions()?;
             let window_id = s
                 .window()
@@ -28,7 +39,7 @@ impl PixEngine for WindowDemo {
             self.windows.push((window_id, Color::random()));
         }
 
-        if s.button("Close Windows")? {
+        if close {
             for &(window_id, _) in &self.windows {
                 s.close_window(window_id)?;
             }

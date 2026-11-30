@@ -23,6 +23,14 @@ enum Algorithm {
 }
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq)]
+enum Action {
+    Create,
+    CreateNow,
+    Solve,
+    SolveNow,
+}
+
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
 enum MazeMode {
     Idle,
     Creating,
@@ -124,41 +132,46 @@ impl MazeApp {
                 self.solver.draw(s, &self.maze)?;
             }
         }
-        let h = HEIGHT as i32;
-        s.set_cursor_pos([10, h - 45]);
-        s.fill(Color::WHITE);
-        s.stroke(None);
-        if s.button("Create")? {
-            self.start_create_maze();
-        }
-        s.same_line(None);
-        if s.button(">>##1")? {
-            self.create_maze()?;
-        }
-        s.same_line(None);
-        if s.button("Solve A*")? {
-            self.start_solve_maze(Algorithm::AStar)?;
-        }
-        s.same_line(None);
-        if s.button(">>##2")? {
-            self.solve_maze()?;
-        }
-        s.push();
-        s.fill(s.theme().colors.secondary);
-        let rate = s.target_frame_rate().unwrap_or(60);
-        s.same_line([10, -5]);
-        s.text(format!(
+        let status = format!(
             "Target FPS: {}\nElapsed: {:.3}",
-            rate,
+            s.target_frame_rate().unwrap_or(60),
             self.timer.elapsed()
-        ))?;
-        s.pop();
-        s.set_cursor_pos([s.width()? as i32 - 30, s.height()? as i32 - 40]);
-        s.help_marker(
-            "V: Toggle VSync\n\
-            Up Arrow: Increase target frame rate.\n\
-            Down Arrow: Decrease target frame rate.",
-        )?;
+        );
+        let action = s.ui(|ctx| {
+            let mut action = None;
+            egui::Area::new(egui::Id::new("controls"))
+                .fixed_pos([10.0, (HEIGHT - FOOTER + 8) as f32])
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        if ui.button("Create").clicked() {
+                            action = Some(Action::Create);
+                        }
+                        if ui.button(">>").on_hover_text("Create at once").clicked() {
+                            action = Some(Action::CreateNow);
+                        }
+                        if ui.button("Solve A*").clicked() {
+                            action = Some(Action::Solve);
+                        }
+                        if ui.button(">>").on_hover_text("Solve at once").clicked() {
+                            action = Some(Action::SolveNow);
+                        }
+                        ui.label(status);
+                        ui.label("❓").on_hover_text(
+                            "V: Toggle VSync\n\
+                            Up Arrow: Increase target frame rate.\n\
+                            Down Arrow: Decrease target frame rate.",
+                        );
+                    });
+                });
+            action
+        })?;
+        match action {
+            Some(Action::Create) => self.start_create_maze(),
+            Some(Action::CreateNow) => self.create_maze()?,
+            Some(Action::Solve) => self.start_solve_maze(Algorithm::AStar)?,
+            Some(Action::SolveNow) => self.solve_maze()?,
+            None => (),
+        }
         Ok(())
     }
 }

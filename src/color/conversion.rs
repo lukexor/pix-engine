@@ -288,7 +288,6 @@ pub(crate) fn convert_levels(levels: [f64; 4], from: ColorMode, to: ColorMode) -
 }
 
 /// Converts to [Rgb] to [Hsb] format.
-#[allow(clippy::many_single_char_names)]
 pub(crate) fn rgb_to_hsb([r, g, b, a]: [f64; 4]) -> [f64; 4] {
     let c_max = r.max(g).max(b);
     let c_min = r.min(g).min(b);
@@ -317,7 +316,6 @@ pub(crate) fn rgb_to_hsb([r, g, b, a]: [f64; 4]) -> [f64; 4] {
 }
 
 /// Converts to [Rgb] to [Hsl] format.
-#[allow(clippy::many_single_char_names)]
 pub(crate) fn rgb_to_hsl([r, g, b, a]: [f64; 4]) -> [f64; 4] {
     let c_max = r.max(g).max(b);
     let c_min = r.min(g).min(b);
@@ -347,7 +345,6 @@ pub(crate) fn rgb_to_hsl([r, g, b, a]: [f64; 4]) -> [f64; 4] {
 }
 
 /// Converts to [Hsb] to [Rgb] format.
-#[allow(clippy::many_single_char_names)]
 pub(crate) fn hsb_to_rgb([h, s, b, a]: [f64; 4]) -> [f64; 4] {
     if b.abs() < f64::EPSILON {
         [0.0, 0.0, 0.0, a]
@@ -378,7 +375,6 @@ pub(crate) fn hsb_to_rgb([h, s, b, a]: [f64; 4]) -> [f64; 4] {
 }
 
 /// Converts to [Hsl] to [Rgb] format.
-#[allow(clippy::many_single_char_names)]
 pub(crate) fn hsl_to_rgb([h, s, l, a]: [f64; 4]) -> [f64; 4] {
     if s.abs() < f64::EPSILON {
         [l, l, l, a]
@@ -419,7 +415,6 @@ pub(crate) fn hsl_to_rgb([h, s, l, a]: [f64; 4]) -> [f64; 4] {
 }
 
 /// Converts to [Hsl] to [Hsb] format.
-#[allow(clippy::many_single_char_names)]
 pub(crate) fn hsl_to_hsb([h, s, l, a]: [f64; 4]) -> [f64; 4] {
     let b = if l < 0.5 {
         (1.0 + s) * l
@@ -431,7 +426,6 @@ pub(crate) fn hsl_to_hsb([h, s, l, a]: [f64; 4]) -> [f64; 4] {
 }
 
 /// Converts to [Hsb] to [Hsl] format.
-#[allow(clippy::many_single_char_names)]
 pub(crate) fn hsb_to_hsl([h, s, b, a]: [f64; 4]) -> [f64; 4] {
     let l = (2.0 - s) * b / 2.0;
     let s = match l {
@@ -461,10 +455,7 @@ pub(crate) fn to_channel(level: f64, max: f64) -> u8 {
     // libm call on a target without SSE4.1. This runs once per channel per color operation, and
     // dropping the call halves the time a color scale takes. The clamp follows the add, so a
     // negative level still lands on 0.
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    {
-        (level * max + 0.5).clamp(0.0, 255.0) as u8
-    }
+    (level * max + 0.5).clamp(0.0, 255.0) as u8
 }
 
 impl Color {

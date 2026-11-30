@@ -70,6 +70,8 @@ pub mod renderer;
 pub mod serialize;
 pub mod transform;
 
+pub use egui;
+
 /// Exports most commonly used types, traits, and functions.
 pub mod prelude {
     pub use super::audio::{
@@ -78,6 +80,7 @@ pub mod prelude {
     };
     pub use super::color::{Color, Mode as ColorMode};
     pub use super::draw::Draw;
+    pub use super::egui;
     pub use super::engine::{Engine, PixEngine};
     pub use super::error::{Error as PixError, Result as PixResult};
     pub use super::event::{

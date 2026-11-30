@@ -16,7 +16,7 @@
 
 use crate::prelude::Color;
 
-#[allow(missing_docs)]
+#[allow(missing_docs, reason = "each constant is named for the color it holds")]
 impl Color {
     pub const ALICE_BLUE: Self = Self::rgb(0xF0, 0xF8, 0xFF);
     pub const ANTIQUE_WHITE: Self = Self::rgb(0xFA, 0xEB, 0xD7);

@@ -366,7 +366,6 @@ mod tests {
         use crate::color::conversion::clamp_levels;
         let [v1, v2, v3, a] = c.levels();
         let levels = clamp_levels([v1 * s, v2 * s, v3 * s, a]);
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         [
             (levels[0] * 255.0).round().clamp(0.0, 255.0) as u8,
             (levels[1] * 255.0).round().clamp(0.0, 255.0) as u8,

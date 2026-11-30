@@ -540,7 +540,7 @@ pub struct Colors {
 
 impl Colors {
     /// A dark color theme.
-    #[allow(clippy::unreadable_literal)]
+    #[allow(clippy::unreadable_literal, reason = "hex colors read as RRGGBB")]
     pub const fn dark() -> Self {
         Self {
             background: Color::from_hex(0x121212),
@@ -559,7 +559,7 @@ impl Colors {
     }
 
     /// A light color theme.
-    #[allow(clippy::unreadable_literal)]
+    #[allow(clippy::unreadable_literal, reason = "hex colors read as RRGGBB")]
     pub const fn light() -> Self {
         Self {
             background: Color::from_hex(0xffffff),

@@ -317,8 +317,6 @@ impl Image {
     /// This consumes the `Image`, so we do not need to copy its contents.
     #[inline]
     #[must_use]
-    // FIXME: https://github.com/rust-lang/rust-clippy/issues/4979
-    #[allow(clippy::missing_const_for_fn)]
     pub fn into_bytes(self) -> Vec<u8> {
         self.data
     }

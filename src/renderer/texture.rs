@@ -72,7 +72,6 @@ impl TextureRenderer for Renderer {
             .ok_or_else(|| anyhow!(Error::InvalidTexture(texture_id)))?;
         target.keep_contents();
         let [full_width, full_height] = target.size();
-        #[allow(clippy::cast_sign_loss)]
         let (x, y, width, height) = rect.map_or((0, 0, full_width, full_height), |rect| {
             (
                 rect.x().max(0) as u32,
@@ -152,10 +151,8 @@ impl TextureRenderer for Renderer {
                 .ok_or_else(|| anyhow!(Error::InvalidTexture(texture_id)))?;
             (target.id(), target.size())
         };
-        #[allow(clippy::cast_possible_wrap)]
         let bounds = Rect::new(0, 0, size[0] as i32, size[1] as i32);
         let target_size = self.target()?.size();
-        #[allow(clippy::cast_possible_wrap)]
         let full = Rect::new(0, 0, target_size[0] as i32, target_size[1] as i32);
         let shape = shapes::textured(
             paint_id,

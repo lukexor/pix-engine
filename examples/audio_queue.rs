@@ -83,6 +83,49 @@ impl QueueDemo {
         }
         result
     }
+
+    fn play(&mut self, s: &mut PixState, generate: fn(&Self) -> Vec<f32>) -> PixResult<()> {
+        s.clear_audio();
+        self.samples = generate(self);
+        s.enqueue_audio(&self.samples)
+    }
+
+    fn play_raw(&mut self, s: &mut PixState) -> PixResult<()> {
+        s.clear_audio();
+        self.samples.clear();
+        let file = File::open(&self.raw_file)?;
+        let mut bytes = vec![];
+        BufReader::new(file).read_to_end(&mut bytes)?;
+        for b in bytes.chunks(4) {
+            self.samples.push(f32::from_bits(u32::from_le_bytes(
+                b[0..4].try_into().unwrap(),
+            )));
+        }
+        s.enqueue_audio(&self.samples)
+    }
+}
+
+#[derive(Debug, Copy, Clone)]
+enum Wave {
+    Sine,
+    Square,
+    Triangle,
+    Saw,
+    Noise,
+    Raw,
+}
+
+impl Wave {
+    const fn label(self) -> &'static str {
+        match self {
+            Self::Sine => "Sine Wave",
+            Self::Square => "Square Wave",
+            Self::Triangle => "Triangle Wave",
+            Self::Saw => "Saw Wave",
+            Self::Noise => "Noise",
+            Self::Raw => "Raw",
+        }
+    }
 }
 
 impl PixEngine for QueueDemo {
@@ -96,57 +139,46 @@ impl PixEngine for QueueDemo {
     fn on_update(&mut self, s: &mut PixState) -> PixResult<()> {
         s.clear()?;
 
-        s.heading("Audio Demo")?;
-        s.spacing()?;
-
-        s.next_width(200);
-        s.slider("Volume", &mut self.volume, 0.0, 1.0)?;
-        s.next_width(200);
-        s.slider("Frequency", &mut self.frequency, 20.0, 1000.0)?;
-
-        if s.button("Sine Wave")? {
-            s.clear_audio();
-            self.samples = self.gen_sine_wave();
-            s.enqueue_audio(&self.samples)?;
-        }
-        if s.button("Square Wave")? {
-            s.clear_audio();
-            self.samples = self.gen_square_wave();
-            s.enqueue_audio(&self.samples)?;
-        }
-        if s.button("Triangle Wave")? {
-            s.clear_audio();
-            self.samples = self.gen_triangle_wave();
-            s.enqueue_audio(&self.samples)?;
-        }
-        if s.button("Saw Wave")? {
-            s.clear_audio();
-            self.samples = self.gen_saw_wave();
-            s.enqueue_audio(&self.samples)?;
-        }
-        if s.button("Noise")? {
-            s.clear_audio();
-            self.samples = self.gen_noise();
-            s.enqueue_audio(&self.samples)?;
-        }
-
-        if s.button(format!(
+        let raw_label = format!(
             "Raw: {}",
             self.raw_file
                 .file_name()
                 .map_or_else(Default::default, |s| s.to_string_lossy())
-        ))? {
-            s.clear_audio();
-            self.samples.clear();
-            let file = File::open(&self.raw_file)?;
-            let mut bytes = vec![];
-            BufReader::new(file).read_to_end(&mut bytes)?;
-            for b in bytes.chunks(4) {
-                self.samples.push(f32::from_bits(u32::from_le_bytes(
-                    b[0..4].try_into().unwrap(),
-                )));
-            }
-            s.enqueue_audio(&self.samples)?;
+        );
+        let clicked = s.ui(|ctx| {
+            let mut clicked = None;
+            egui::Window::new("Audio Demo")
+                .default_pos([10.0, 10.0])
+                .resizable(false)
+                .show(ctx, |ui| {
+                    ui.add(egui::Slider::new(&mut self.volume, 0.0..=1.0).text("Volume"));
+                    ui.add(egui::Slider::new(&mut self.frequency, 20.0..=1000.0).text("Frequency"));
+                    for wave in [
+                        Wave::Sine,
+                        Wave::Square,
+                        Wave::Triangle,
+                        Wave::Saw,
+                        Wave::Noise,
+                    ] {
+                        if ui.button(wave.label()).clicked() {
+                            clicked = Some(wave);
+                        }
+                    }
+                    if ui.button(&raw_label).clicked() {
+                        clicked = Some(Wave::Raw);
+                    }
+                });
+            clicked
+        })?;
+
+        match clicked {
+            Some(Wave::Sine) => self.play(s, Self::gen_sine_wave)?,
+            Some(Wave::Square) => self.play(s, Self::gen_square_wave)?,
+            Some(Wave::Triangle) => self.play(s, Self::gen_triangle_wave)?,
+            Some(Wave::Saw) => self.play(s, Self::gen_saw_wave)?,
+            Some(Wave::Noise) => self.play(s, Self::gen_noise)?,
+            Some(Wave::Raw) => self.play_raw(s)?,
+            None => (),
         }
 
         if !self.samples.is_empty() {

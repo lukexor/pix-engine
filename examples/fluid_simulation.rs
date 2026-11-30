@@ -111,7 +111,6 @@ fn advect(b: usize, d: &mut [f64], d0: &[f64], velx: &[f64], vely: &[f64]) {
     set_bounds(b, d);
 }
 
-#[allow(clippy::many_single_char_names)]
 fn linear_solve(b: usize, xs: &mut [f64], xs0: &[f64], a: f64, c: f64, tmp: &mut [f64]) {
     let c_recip = c.recip();
     tmp.par_iter_mut().enumerate().for_each(|(i, tmp)| {
@@ -200,7 +199,6 @@ impl Fluid {
         advect(0, &mut self.density, &self.s, &self.velx, &self.vely);
     }
 
-    #[allow(clippy::many_single_char_names)]
     fn on_update(&mut self, s: &mut PixState) -> PixResult<()> {
         self.step();
         for i in 0..N * NHEIGHT {

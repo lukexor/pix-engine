@@ -110,6 +110,7 @@ impl PixState {
     /// # }
     /// ```
     #[inline]
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn next_width(&mut self, width: u32) {
         self.ui.next_width = Some(clamp_size(width));
     }
@@ -157,6 +158,7 @@ impl PixState {
     /// }
     /// # }
     /// ```
+    #[deprecated(note = "use `PixState::ui` to build UI with `egui`")]
     pub fn tab_bar<S, I, F>(
         &mut self,
         label: S,
